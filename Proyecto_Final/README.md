@@ -133,9 +133,13 @@ Para evitar alucinaciones y garantizar que las respuestas se basen únicamente e
 2. **Restricción en el prompt del sistema:** Si existen fragmentos que superan el umbral, se envían numerados (`[1]`, `[2]`, ...) con la instrucción estricta de responder solo con esa evidencia, citar las fuentes utilizadas y declarar explícitamente que no cuenta con evidencia suficiente si el contexto no cubre la pregunta.
 
 
+-------
 ## ————————————————
+-------
 
-## Reporte Técnico del Sistema RAG
+
+
+# Reporte Técnico del Sistema RAG
 
 ### 1. Dominio y tamaño del corpus
 * **Dominio:** Enciclopedia del canon del universo de *Harry Potter* (personajes, lugares, criaturas, hechizos, pociones, eventos históricos y objetos mágicos).
