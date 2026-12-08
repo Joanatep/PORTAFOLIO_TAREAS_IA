@@ -131,3 +131,29 @@ Para evitar alucinaciones y garantizar que las respuestas se basen únicamente e
 
 1. **Umbral de similitud (`min_score`):** Cada consulta recupera los `top_k` fragmentos más cercanos en ChromaDB. Si ningún fragmento supera el umbral mínimo configurado (`min_score`, por defecto `0.65`), el sistema se abstiene automáticamente sin invocar al modelo generativo.
 2. **Restricción en el prompt del sistema:** Si existen fragmentos que superan el umbral, se envían numerados (`[1]`, `[2]`, ...) con la instrucción estricta de responder solo con esa evidencia, citar las fuentes utilizadas y declarar explícitamente que no cuenta con evidencia suficiente si el contexto no cubre la pregunta.
+
+
+## ————————————————
+
+## Reporte Técnico del Sistema RAG
+
+### 1. Dominio y tamaño del corpus
+* **Dominio:** Enciclopedia del canon del universo de *Harry Potter* (personajes, lugares, criaturas, hechizos, pociones, eventos históricos y objetos mágicos).
+* **Fuentes y documentos:** 6 archivos en formato Markdown (`01_personajes.md`, `02_lugares.md`, `03_criaturas.md`, `04_hechizos_pociones.md`, `05_eventos_historia.md` y `06_objetos_magicos.md`) construidos a partir de *Harry Potter Wiki* y *HP Lexicon*.
+* **Tamaño del índice:** `[Total exacto de chunks]` fragmentos almacenados de forma persistente en `chroma_db/`.
+* **Modelo de embedding:** `gemini-embedding-001` (Google AI), utilizado de forma consistente tanto para la indexación de documentos como para la vectorización de consultas.
+
+### 2. Estrategia de particionado (Chunking)
+* **Configuración:** Fragmentación por ventana de texto de `[Tamaño de chunk, ej. 300]` palabras con un solapamiento (*overlap*) de `[Overlap, ej. 50]` palabras.
+* **Justificación:** Un tamaño intermedio preserva el contexto semántico suficiente de cada entrada (biografías, descripciones de hechizos o eventos) sin diluir el vector de embedding con múltiples temas mezclados. El solapamiento evita cortar ideas o relaciones entre entidades en los bordes de dos fragmentos consecutivos, mejorando la precisión en la recuperación.
+
+### 3. Criterio de abstención
+El sistema implementa una política de abstención en dos capas para evitar alucinaciones y respuestas basadas en conocimiento paramétrico:
+1. **Filtro por umbral de similitud (`min_score`):** Al consultar ChromaDB se recuperan los `top_k` vecinos más cercanos (por defecto `top_k = 5`). Si ningún fragmento alcanza el puntaje mínimo de similitud configurado (`min_score = 0.65`), el backend se abstiene automáticamente sin invocar al modelo generativo y devuelve un mensaje indicando que no existe evidencia suficiente.
+2. **Restricción en el prompt de generación:** Cuando hay fragmentos válidos, se envían numerados (`[1]`, `[2]`, …) junto con la instrucción estricta de responder únicamente con esa evidencia en español, incluir citas explícitas y abstenerse si el contexto recuperado no responde a la pregunta.
+
+### 4. Separación de responsabilidades: Google AI vs. ChromaDB
+* **Google AI — Embeddings (`gemini-embedding-001`):** Convierte tanto los chunks de los documentos durante `/ingest` (o `indexar.py`) como la pregunta del usuario durante `/query` en vectores numéricos en el mismo espacio semántico.
+* **ChromaDB (`chroma_db/`):** Almacena de manera persistente los textos originales, sus vectores precalculados por Google AI y sus metadatos (`source` y posición del chunk). En tiempo de consulta ejecuta la búsqueda de vecinos más cercanos (*k-NN* por similitud) y devuelve los fragmentos con su respectivo *score*. No utiliza su embedder por defecto.
+* **Google AI — Generación (Gemini):** Recibe la pregunta del usuario y únicamente los fragmentos recuperados por ChromaDB que superaron el umbral, encargándose de sintetizar la respuesta final en español con citas verificables `[n]`.
+
