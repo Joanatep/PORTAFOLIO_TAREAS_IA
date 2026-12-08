@@ -64,4 +64,70 @@ Copia el archivo `.env.example` a `.env` y coloca tu clave de Google AI:
 GOOGLE_API_KEY=tu_api_key_aqui
 ```
 
-También puedes exportarla directamente en tu terminal antes de levantar el servidor
+También puedes exportarla directamente en tu terminal antes de levantar el servidor:
+
+* **PowerShell:**
+```powershell
+$env:GOOGLE_API_KEY="tu_api_key_aqui"
+```
+* **Linux / macOS:**
+```bash
+export GOOGLE_API_KEY="tu_api_key_aqui"
+```
+
+---
+
+## Ejecución del Proyecto
+
+### 1. Indexar el corpus inicial (opcional si ya existe `chroma_db/`)
+
+```bash
+python indexar.py
+```
+
+*(También puedes cargar e indexar nuevos documentos desde la interfaz de Streamlit o mediante `POST /ingest`.)*
+
+### 2. Levantar la API (Terminal 1)
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+* Verificación de estado: `http://127.0.0.1:8000/health`
+* Documentación Swagger: `http://127.0.0.1:8000/docs`
+
+### 3. Levantar la interfaz de Streamlit (Terminal 2)
+
+Con el entorno virtual activado:
+
+```bash
+streamlit run ui/streamlit_app.py
+```
+
+Abre en tu navegador `http://localhost:8501`.
+
+---
+
+## Cómo Probar una Pregunta
+
+### Desde Streamlit
+Escribe una pregunta en el chat (por ejemplo, *"¿Qué son las Reliquias de la Muerte?"*). La interfaz mostrará la respuesta con citas `[1]`, `[2]` y el panel desplegable con los fragmentos recuperados, su archivo de origen y su *score* de similitud.
+
+### Desde la terminal (`curl`)
+
+```bash
+curl -X POST "[http://127.0.0.1:8000/query](http://127.0.0.1:8000/query)" \
+  -H "Content-Type: application/json" \
+  -d "{\"question\": \"¿Qué son las Reliquias de la Muerte?\", \"top_k\": 5, \"min_score\": 0.65}"
+```
+
+También puedes probar el endpoint `POST /query` directamente desde `http://127.0.0.1:8000/docs` usando el botón **Try it out**.
+
+---
+
+## Regla de Abstención
+
+Para evitar alucinaciones y garantizar que las respuestas se basen únicamente en el corpus indexado, el sistema aplica un doble filtro:
+
+1. **Umbral de similitud (`min_score`):** Cada consulta recupera los `top_k` fragmentos más cercanos en ChromaDB. Si ningún fragmento supera el umbral mínimo configurado (`min_score`, por defecto `0.65`), el sistema se abstiene automáticamente sin invocar al modelo generativo.
+2. **Restricción en el prompt del sistema:** Si existen fragmentos que superan el umbral, se envían numerados (`[1]`, `[2]`, ...) con la instrucción estricta de responder solo con esa evidencia, citar las fuentes utilizadas y declarar explícitamente que no cuenta con evidencia suficiente si el contexto no cubre la pregunta.
