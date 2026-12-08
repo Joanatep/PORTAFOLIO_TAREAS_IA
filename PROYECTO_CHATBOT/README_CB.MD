@@ -7,7 +7,7 @@ Como bien diría Hermione al vernos conectar modelos de lenguaje con bases vecto
 
 Este repositorio guarda nuestro proyecto final de IA: un chatbot especializado en el universo literario de **Harry Potter**. El objetivo es crear un asistente capaz de responder dudas sobre la saga basándose **estrictamente en el canon** (los libros y escritos oficiales de J.K. Rowling). Queremos evitar los clásicos hechizos mal lanzados de la IA —como inventar datos, alucinar respuestas o mezclar teorías de fans—, asegurándonos de que cada palabra que responda el sistema esté respaldada por los documentos reales de nuestra biblioteca.
 
-## ¿Cómo funciona por detrás? (Sin tanta poción multijugos)
+## ¿Cómo funciona por detrás?
 En lugar de pedirle a una inteligencia artificial que conteste solo con lo que "recuerda" de internet, nuestro sistema sigue un proceso ordenado de **recuperación y respuesta anclada (RAG)** para que nunca hable sin pruebas:
 
 1. **Preparación e indexado de la biblioteca:** Tomamos nuestros documentos en Markdown y los dividimos en pequeños fragmentos o *chunks* (con un ligero traslape entre ellos para no cortar ideas a la mitad). Cada fragmento se transforma en una representación numérica (vector) usando los modelos de embeddings de Google AI y se guarda en una base de datos vectorial persistente (ChromaDB) para poder consultarla cuando sea necesario.
@@ -31,4 +31,4 @@ Además, si alguien intenta preguntarle sobre *Star Wars*, recetas de cocina o c
 ## Nuestra biblioteca mágica (Base de conocimiento)
 Para que el asistente tenga de dónde estudiar sin necesidad de pasarse toda la noche en la Sección Prohibida, armamos una colección de documentos en Markdown redactados a modo de enciclopedia, organizados por categorías temáticas para que la búsqueda sea limpia y precisa. 
 
-Toda esta información fue recopilada, estructurada y adaptada tomando como referencia principal **The Harry Potter Lexicon** ([hp-lexicon.org](https://www.hp-lexicon.org/)), por ser una de las fuentes más completas y fieles a los libros originales y a los textos complementarios de la autora, según nuestro criterio.
+Toda esta información fue recopilada, estructurada y adaptada tomando como referencias principales **The Harry Potter Lexicon** ([hp-lexicon.org](https://www.hp-lexicon.org/)) y la **Harry Potter Wiki en español** ([harrypotter.fandom.com](https://harrypotter.fandom.com/es/wiki/HarryPotter_Wiki)), por ser dos de las fuentes más completas y fieles a los libros originales y a los textos complementarios de la autora, según nuestro criterio.
