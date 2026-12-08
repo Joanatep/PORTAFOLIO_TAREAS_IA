@@ -1,10 +1,17 @@
 import os
 import time
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
 
-client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+load_dotenv()
+
+api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+if not api_key:
+    raise ValueError("No se encontró GOOGLE_API_KEY ni GEMINI_API_KEY en el archivo .env")
+
+client = genai.Client(api_key=api_key)
 
 MODELOS_GENERACION = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
 
